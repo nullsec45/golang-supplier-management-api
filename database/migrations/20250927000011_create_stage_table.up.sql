@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS "stages" (
+    "id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "name" VARCHAR(200) NOT NULL,
+    "is_active" boolean DEFAULT false NOT NULL,
+    "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP NULL DEFAULT CURRENT_TIMESTAMP
+)
