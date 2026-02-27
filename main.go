@@ -65,14 +65,13 @@ func main(){
 	// )
 
 	stageRepository := repository.NewStage(dbConnection)
-	
-
 	stageService := service.NewStage(stageRepository)
-	
+	stageStatusRepository := repository.NewStageStatus(dbConnection)
+	stageStatusService := service.NewStageStatus(stageStatusRepository, stageRepository)
 
 	v1 := fiber.New()
 	handler.NewStage(v1, stageService)
-
+	handler.NewStageStatus(v1, stageStatusService)
 	
 	app.Mount("/v1", v1)
 
