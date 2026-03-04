@@ -19,13 +19,13 @@ type StageHandler struct {
 func NewStage(
 	app *fiber.App,
 	stageService domain.StageService,
-	// authMiddleware fiber.Handler,
+	authMiddleware fiber.Handler,
 ) {
 	sh := StageHandler{
 		stageService: stageService,
 	}
 
-	stage := app.Group("/stages")
+	stage := app.Group("/stages", authMiddleware)
 
 	stage.Get("", sh.Index)
 	stage.Post("", sh.Create)

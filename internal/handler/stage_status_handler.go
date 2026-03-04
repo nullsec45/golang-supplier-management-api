@@ -19,13 +19,13 @@ type StageStatusHandler struct {
 func NewStageStatus(
 	app *fiber.App,
 	stageStatusService domain.StageStatusService,
-	// authMiddleware fiber.Handler,
+	authMiddleware fiber.Handler,
 ) {
 	ssh := StageStatusHandler{
 		stageStatusService: stageStatusService,
 	}
 
-	stageStatus := app.Group("/stage-statuses")
+	stageStatus := app.Group("/stage-statuses", authMiddleware)
 
 	stageStatus.Get("", ssh.Index)
 	stageStatus.Post("", ssh.Create)
