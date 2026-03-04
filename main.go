@@ -7,9 +7,9 @@ import (
 	"supplier-management/internal/repository"
 	"supplier-management/internal/service"
 	"supplier-management/internal/handler"
-	// "supplier-management/dto"
-	// jwtMid "github.com/gofiber/contrib/jwt"
-	// "net/http"
+	"supplier-management/dto"
+	jwtMid "github.com/gofiber/contrib/jwt"
+	"net/http"
 	// "log"
 	// "supplier-management/internal/cache"
 	// "supplier-management/internal/session"
@@ -55,23 +55,27 @@ func main(){
 	)
 
 
-	// authMiddleware := jwtMid.New(
-	// 	jwtMid.Config{
-	// 		SigningKey:jwtMid.SigningKey{Key:[]byte(conf.Jwt.Key)},
-	// 		ErrorHandler:func (ctx *fiber.Ctx, err error) error {
-	// 			return ctx.Status(http.StatusUnauthorized).JSON(dto.CreateResponseError(http.StatusUnauthorized, "Unauthenticated, please login!."))
-	// 		},
-	// 	},
-	// )
+	authMiddleware := jwtMid.New(
+		jwtMid.Config{
+			SigningKey:jwtMid.SigningKey{Key:[]byte(conf.Jwt.Key)},
+			ErrorHandler:func (ctx *fiber.Ctx, err error) error {
+				return ctx.Status(http.StatusUnauthorized).JSON(dto.CreateResponseError(http.StatusUnauthorized, "Unauthenticated, please login!."))
+			},
+		},
+	)
 
+	userRepository := repository.NewUser(dbConnection)
 	stageRepository := repository.NewStage(dbConnection)
 	stageService := service.NewStage(stageRepository)
 	stageStatusRepository := repository.NewStageStatus(dbConnection)
+
+	authService := service.NewAuth(conf, userRepository)
 	stageStatusService := service.NewStageStatus(stageStatusRepository, stageRepository)
 
 	v1 := fiber.New()
-	handler.NewStage(v1, stageService)
-	handler.NewStageStatus(v1, stageStatusService)
+	handler.NewAuth(v1, authService)
+	handler.NewStage(v1, stageService, authMiddleware)
+	handler.NewStageStatus(v1, stageStatusService, authMiddleware)
 	
 	app.Mount("/v1", v1)
 
